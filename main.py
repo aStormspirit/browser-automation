@@ -36,7 +36,7 @@ async def main():
         cdp_url = f"http://127.0.0.1:{debug_port}"
         client = create_mcp_client(cdp_url)
     except Exception as e:
-        print(f"Что то не так: {e}")
+        print(f"{e}")
 
     try:
         async with AsyncExitStack() as stack:
@@ -52,7 +52,7 @@ async def main():
             result = await invoke_browser_agent(
                 agent,
                 DEFAULT_USER_TASK,
-                # callbacks=[BrowserToolsLoggingCallback(), claude_cb],
+                callbacks=[],
             )
 
             print("\n=== Ответ агента ===")
@@ -63,7 +63,9 @@ async def main():
             for i, sub in enumerate(e.exceptions):
                 print(f"--- sub {i} ---")
                 traceback.print_exception(sub)
-
+    finally:
+        if chrome_proc is not None and chrome_proc.poll() is None:
+            chrome_proc.terminate()
 
 if __name__ == "__main__":
     asyncio.run(main())
